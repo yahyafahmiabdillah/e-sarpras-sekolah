@@ -18,10 +18,10 @@ jobs:
       - name: Ambil kode dari repositori
         uses: actions/checkout@v4
 
-      - name: Siapkan PHP 8.3
+      - name: Siapkan PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, sqlite3
 
       - name: Install library Composer
