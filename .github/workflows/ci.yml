@@ -1,0 +1,66 @@
+name: CI E-Sarpras (Backend & Frontend)
+
+on:
+  push:
+    branches: [ "main", "dev" ]
+  pull_request:
+    branches: [ "main", "dev" ]
+
+jobs:
+  backend-check:
+    name: Cek Laravel Backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    steps:
+      - name: Ambil kode dari repositori
+        uses: actions/checkout@v4
+
+      - name: Siapkan PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, sqlite3
+
+      - name: Install library Composer
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Siapkan environment & database uji coba
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+
+      - name: Jalankan migrasi & unit test Laravel
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: database/database.sqlite
+        run: |
+          php artisan migrate --force
+          php artisan test
+
+  frontend-check:
+    name: Cek React Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: Ambil kode dari repositori
+        uses: actions/checkout@v4
+
+      - name: Siapkan Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install library NPM
+        run: npm install
+
+      - name: Build aplikasi React TypeScript
+        env:
+          VITE_API_BASE_URL: http://127.0.0.1:8000/api
+        run: npm run build
